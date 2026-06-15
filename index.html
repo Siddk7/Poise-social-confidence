@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Poise">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2eee9">
+<meta name="description" content="Daily real-world challenges that build social confidence, one rep at a time.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Poise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:#f2eee9}
+body{height:100%;overflow:hidden;background:#f2eee9;color:#1c1a17;font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;-webkit-touch-callout:none}
+
+#app{
+  height:100%;height:100dvh;
+  display:flex;flex-direction:column;
+  max-width:430px;margin:0 auto;
+  background:#f2eee9;
+  position:relative;
+}
+
+/* Install banner */
+#install-banner{
+  display:none;
+  flex-shrink:0;
+  background:#1c1a17;
+  color:#f2eee9;
+  padding:10px 16px;
+  align-items:center;
+  gap:10px;
+  font-size:13px;
+}
+#install-banner.show{display:flex}
+.install-icon{width:32px;height:32px;border-radius:8px;background:#f2eee9;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Serif Display',serif;font-size:14px;color:#1c1a17}
+.install-text{flex:1;line-height:1.4}
+.install-text strong{font-weight:600}
+.install-btn{background:#f2eee9;color:#1c1a17;border:none;border-radius:8px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.install-dismiss{background:none;border:none;color:rgba(242,238,233,.5);font-size:20px;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0}
+
+/* iOS install tip */
+#ios-tip{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:#1c1a17;color:#f2eee9;
+  padding:16px 20px calc(env(safe-area-inset-bottom,0px) + 16px);
+  z-index:200;
+  border-radius:20px 20px 0 0;
+  font-size:14px;line-height:1.6;
+  box-shadow:0 -8px 32px rgba(0,0,0,.25);
+}
+#ios-tip.show{display:block}
+#ios-tip strong{font-weight:600}
+#ios-tip-close{margin-top:12px;width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(242,238,233,.2);background:transparent;color:#f2eee9;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+
+.topbar{
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+}
+.app-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#1c1a17;letter-spacing:-.3px}
+.streak-badge{font-size:13px;font-weight:500;color:#6b6560;display:flex;align-items:center;gap:4px}
+.streak-dot{width:6px;height:6px;border-radius:50%;background:#e8673a;display:inline-block}
+
+.xp-section{padding:18px 24px 0;flex-shrink:0}
+.level-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.level-name{font-family:'DM Serif Display',serif;font-size:17px;color:#1c1a17;letter-spacing:-.2px}
+.level-num{font-size:12px;font-weight:500;color:#a09890;letter-spacing:.05em}
+.xp-track{height:3px;background:#e8e3dc;border-radius:2px;overflow:hidden}
+.xp-fill{height:100%;background:#1c1a17;border-radius:2px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+
+.mode-row{padding:16px 24px 0;display:flex;gap:8px;flex-shrink:0}
+.mode-pill{padding:7px 16px;border-radius:100px;border:1.5px solid #ddd9d2;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:#8a8480;cursor:pointer;transition:all .15s}
+.mode-pill.active{background:#1c1a17;border-color:#1c1a17;color:#f2eee9}
+
+.deck-meta{padding:16px 24px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.deck-count{font-size:12px;font-weight:500;color:#a09890;letter-spacing:.05em;text-transform:uppercase}
+.deck-dots{display:flex;gap:4px}
+.deck-dot{width:5px;height:5px;border-radius:50%;background:#e0dbd4;transition:background .2s}
+.deck-dot.done{background:#1c1a17}
+.deck-dot.active{background:#e8673a}
+
+.deck-area{flex:1;position:relative;overflow:hidden;min-height:0;margin-top:12px}
+.card-ghost{position:absolute;top:8px;left:28px;right:28px;bottom:0;background:#ebe6e0;border-radius:24px;pointer-events:none}
+.card-ghost-2{position:absolute;top:4px;left:20px;right:20px;bottom:0;background:#ede8e3;border-radius:24px;pointer-events:none}
+
+.challenge-card{position:absolute;top:0;left:16px;right:16px;bottom:0;background:#fff;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 20px rgba(0,0,0,.07);user-select:none;will-change:transform}
+.challenge-card.snap-back{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.challenge-card.fly-out{transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .32s}
+
+.card-drag-handle{padding:10px 26px 0;display:flex;justify-content:center;cursor:grab;flex-shrink:0;touch-action:none}
+.card-drag-handle:active{cursor:grabbing}
+.drag-pill{width:36px;height:4px;border-radius:2px;background:#ede8e2}
+
+.card-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 26px 24px}
+.card-scroll::-webkit-scrollbar{display:none}
+
+.swipe-done-overlay{position:absolute;inset:0;border-radius:24px;display:flex;align-items:flex-start;justify-content:flex-start;padding:30px 28px;opacity:0;pointer-events:none;background:rgba(40,180,100,.06)}
+.swipe-skip-overlay{position:absolute;inset:0;border-radius:24px;display:flex;align-items:flex-start;justify-content:flex-end;padding:30px 28px;opacity:0;pointer-events:none;background:rgba(232,103,58,.06)}
+.swipe-label{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-.3px;border-radius:100px;padding:6px 16px}
+.swipe-done-overlay .swipe-label{background:rgba(40,180,100,.12);color:#1a8a52;border:1.5px solid rgba(40,180,100,.25)}
+.swipe-skip-overlay .swipe-label{background:rgba(232,103,58,.1);color:#c2541d;border:1.5px solid rgba(232,103,58,.25)}
+
+.card-tier{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.tier-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a09890}
+.tier-sep,.tier-xp{font-size:11px;color:#d0cbc4}
+.tier-xp{font-weight:600;letter-spacing:.08em;color:#a09890}
+.card-number{font-size:11px;font-weight:500;color:#d0cbc4;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.card-title{font-family:'DM Serif Display',serif;font-size:28px;line-height:1.15;letter-spacing:-.5px;color:#1c1a17;margin-bottom:12px}
+.card-body{font-size:15px;line-height:1.6;color:#6b6560;margin-bottom:20px}
+.divider{height:1px;background:#f0ece7;margin:0 0 18px}
+.opener-label,.tips-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c0bbb4;margin-bottom:8px}
+.opener-text{font-family:'DM Serif Display',serif;font-size:16px;font-style:italic;line-height:1.5;color:#1c1a17;margin-bottom:20px}
+.tips-list{list-style:none}
+.tips-list li{font-size:13px;color:#8a8480;padding:3px 0 3px 14px;position:relative;line-height:1.5}
+.tips-list li::before{content:'·';position:absolute;left:2px;color:#c0bbb4;font-size:16px;line-height:1.1}
+.card-footer{margin-top:20px;display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.timer-text{font-size:13px;font-weight:600;color:#c0bbb4;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.timer-text.urgent{color:#e8673a}
+.card-already{font-size:12px;font-weight:500;color:#b0aba4}
+.start-timer-btn{font-size:12px;font-weight:600;color:#1c1a17;background:#f0ece7;border:none;border-radius:100px;padding:5px 14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.timer-bar-wrap{height:3px;background:transparent;flex-shrink:0}
+.timer-bar-inner{height:100%;background:#1c1a17;transform-origin:left;border-radius:0 0 24px 24px;transition:transform 1s linear,background .5s;transform:scaleX(0)}
+.timer-bar-inner.urgent{background:#e8673a}
+
+.all-done-card{position:absolute;top:0;left:16px;right:16px;bottom:0;background:#fff;border-radius:24px;box-shadow:0 2px 20px rgba(0,0,0,.07);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:32px 26px}
+.all-done-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c0bbb4;margin-bottom:12px}
+.all-done-title{font-family:'DM Serif Display',serif;font-size:30px;line-height:1.15;letter-spacing:-.5px;color:#1c1a17;margin-bottom:10px}
+.all-done-title em{font-style:italic;color:#6b6560}
+.all-done-body{font-size:15px;color:#8a8480;line-height:1.6;margin-bottom:20px}
+.all-done-xp{font-size:14px;font-weight:600;color:#1c1a17;display:flex;align-items:center;gap:8px}
+.xp-pill{background:#f0ece7;border-radius:100px;padding:5px 14px;font-size:13px;font-weight:600;color:#6b6560}
+
+.action-area{flex-shrink:0;padding:12px 24px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+.swipe-hint-row{display:flex;align-items:center;justify-content:center;gap:32px;margin-bottom:12px}
+.swipe-hint-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#b0aba4}
+.hint-icon{width:28px;height:28px;border-radius:50%;background:#ede8e3;display:flex;align-items:center;justify-content:center}
+.hint-icon svg{width:13px;height:13px;stroke:#8a8480;stroke-width:2;fill:none}
+.btns-row{display:flex;gap:10px}
+.btn-pass{width:56px;height:56px;border-radius:50%;background:#fff;border:1.5px solid #e0dbd4;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
+.btn-pass:active{background:#f5f1ec;transform:scale(.95)}
+.btn-pass svg{width:20px;height:20px;stroke:#8a8480;stroke-width:2;fill:none}
+.btn-accept{flex:1;height:56px;border-radius:100px;background:#1c1a17;border:none;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:#f2eee9}
+.btn-accept:active{background:#2e2a24;transform:scale(.98)}
+.btn-accept.done-state{background:#e8e3dc;color:#a09890;pointer-events:none}
+.btn-accept svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+
+.bottom-nav{flex-shrink:0;display:flex;border-top:1px solid #e8e3dc;background:#f2eee9;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;padding:10px 0 12px;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#b0aba4;transition:color .15s}
+.nav-item svg{width:22px;height:22px;stroke-width:1.7;stroke:currentColor;fill:none}
+.nav-item.active{color:#1c1a17}
+
+.page{display:none;flex:1;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.page.active{display:flex}
+.page-header{padding:20px 24px 8px;flex-shrink:0}
+.page-title{font-family:'DM Serif Display',serif;font-size:26px;letter-spacing:-.4px;color:#1c1a17}
+.page-scroll{padding:0 24px 40px;overflow-y:auto;flex:1}
+.page-scroll::-webkit-scrollbar{display:none}
+
+.sec-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#b0aba4;padding:14px 0 8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.stat-card{background:#fff;border-radius:14px;padding:14px;border:1px solid #f0ece7}
+.stat-num{font-family:'DM Serif Display',serif;font-size:32px;letter-spacing:-1px;color:#1c1a17;margin-bottom:3px;line-height:1}
+.stat-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b0aba4}
+
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-month{font-family:'DM Serif Display',serif;font-size:16px;color:#1c1a17}
+.cal-nav-btn{width:26px;height:26px;border-radius:50%;border:1px solid #ddd9d2;background:#fff;font-size:13px;color:#8a8480;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+.cal-day-lbl{text-align:center;font-size:9px;font-weight:600;letter-spacing:.08em;color:#c0bbb4;padding:2px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{aspect-ratio:1;border-radius:5px;background:#ede8e2;display:flex;align-items:center;justify-content:center;font-size:9px;color:#c0bbb4;font-weight:500}
+.cal-cell.empty{background:transparent}
+.cal-cell.rep1{background:#d4e8c2;color:#3b6d11}
+.cal-cell.rep2{background:#9dd47a;color:#27500a}
+.cal-cell.rep3{background:#639922;color:#fff}
+.cal-cell.today-cell{outline:1.5px solid #1c1a17;outline-offset:-1.5px}
+.cal-legend{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:#b0aba4}
+.cal-legend-squares{display:flex;gap:3px}
+.lsq{width:10px;height:10px;border-radius:2px}
+
+.chart-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.chart-title{font-family:'DM Serif Display',serif;font-size:16px;color:#1c1a17}
+.chart-sub{font-size:11px;color:#b0aba4}
+.bars-area{display:flex;align-items:flex-end;gap:3px;height:72px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.bar-fill{border-radius:3px 3px 0 0;background:#1c1a17;min-height:3px}
+.bar-fill.zero{background:#ede8e2}
+.bar-fill.today-bar{background:#e8673a}
+.chart-axis{border-top:1px solid #ede8e2;margin-top:2px;display:flex;gap:3px}
+.axis-tick{flex:1;text-align:center;font-size:9px;color:#c0bbb4;padding-top:3px;font-weight:500}
+.axis-tick.today-tick{color:#e8673a;font-weight:700}
+
+.manual-wrap{background:#fff;border-radius:16px;border:1px solid #f0ece7;padding:16px}
+.manual-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#b0aba4;margin-bottom:10px}
+.manual-desc{width:100%;border:1.5px solid #ddd9d2;border-radius:10px;padding:10px 12px;font-size:14px;font-family:'DM Sans',sans-serif;color:#1c1a17;background:#fff;margin-bottom:8px;outline:none}
+.manual-desc::placeholder{color:#c0bbb4}
+.manual-desc:focus{border-color:#1c1a17}
+.manual-row2{display:flex;gap:8px;margin-bottom:10px}
+.manual-select{flex:1;border:1.5px solid #ddd9d2;border-radius:10px;padding:9px 10px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1c1a17;background:#fff;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.manual-select:focus{border-color:#1c1a17}
+.manual-submit-btn{width:100%;padding:13px;background:#1c1a17;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#f2eee9;cursor:pointer;transition:background .15s}
+.manual-submit-btn:active{background:#2e2a24}
+
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0ece7}
+.hist-row:last-child{border-bottom:none}
+.hist-dot{width:7px;height:7px;border-radius:50%;background:#639922;margin-right:10px;flex-shrink:0}
+.hist-dot.biz{background:#e8673a}
+.hist-name{font-size:14px;font-weight:500;color:#1c1a17;flex:1}
+.hist-date{font-size:11px;color:#b0aba4;margin-right:8px}
+.hist-xp{font-family:'DM Serif Display',serif;font-size:15px;color:#1c1a17}
+.hist-del{width:24px;height:24px;border-radius:50%;border:none;background:transparent;color:#d0cbc4;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;margin-left:4px;flex-shrink:0;padding:0}
+.hist-del:active{color:#e8673a}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;gap:12px}
+.empty-icon{font-family:'DM Serif Display',serif;font-size:36px;font-style:italic;color:#d0cbc4}
+.empty-body{font-size:15px;color:#a09890;line-height:1.6}
+.reset-link{width:100%;padding:14px;border-radius:12px;background:transparent;border:1.5px solid #f0ece7;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:#c0bbb4;cursor:pointer;margin-top:8px}
+.reset-link:active{border-color:#e8673a;color:#e8673a}
+.divhr{height:1px;background:#f0ece7;margin:4px 0 2px}
+
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);left:50%;transform:translateX(-50%) translateY(16px);background:#1c1a17;color:#f2eee9;font-size:13px;font-weight:600;padding:10px 22px;border-radius:100px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.22,1,.36,1);white-space:nowrap;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Install banner (Android / desktop Chrome) -->
+  <div id="install-banner">
+    <div class="install-icon">p</div>
+    <div class="install-text"><strong>Add Poise to your home screen</strong><br>Use it like a native app</div>
+    <button class="install-btn" id="install-btn">Install</button>
+    <button class="install-dismiss" id="install-dismiss">×</button>
+  </div>
+
+  <div class="topbar">
+    <div class="app-logo">poise</div>
+    <div class="streak-badge"><span class="streak-dot"></span><span id="streak-num">0</span> day streak</div>
+  </div>
+
+  <div class="xp-section">
+    <div class="level-row">
+      <span class="level-name" id="level-name">Lurker</span>
+      <span class="level-num" id="level-num">LVL 1</span>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="mode-row" id="mode-row">
+    <button class="mode-pill active" onclick="setMode('gym')">💪 Gym</button>
+    <button class="mode-pill" onclick="setMode('biz')">📞 Cold Call</button>
+  </div>
+
+  <div class="deck-meta" id="deck-meta">
+    <span class="deck-count" id="deck-count">6 challenges</span>
+    <div class="deck-dots" id="deck-dots"></div>
+  </div>
+
+  <div class="page active" id="page-train">
+    <div class="deck-area" id="deck-area">
+      <div class="card-ghost-2"></div>
+      <div class="card-ghost"></div>
+    </div>
+    <div class="action-area">
+      <div class="swipe-hint-row">
+        <div class="swipe-hint-item"><div class="hint-icon"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></div>pass</div>
+        <div class="swipe-hint-item"><div class="hint-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>done</div>
+      </div>
+      <div class="btns-row">
+        <button class="btn-pass" onclick="doSkip()"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <button class="btn-accept" id="btn-accept" onclick="doDone()"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Done it</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-progress">
+    <div class="page-header"><div class="page-title">Progress</div></div>
+    <div class="page-scroll" id="progress-scroll"></div>
+  </div>
+
+  <div class="page" id="page-log">
+    <div class="page-header"><div class="page-title">Log</div></div>
+    <div class="page-scroll" id="log-scroll"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-train" onclick="goPage('train',this)">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Train
+    </button>
+    <button class="nav-item" id="nav-progress" onclick="goPage('progress',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>Progress
+    </button>
+    <button class="nav-item" id="nav-log" onclick="goPage('log',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>Log
+    </button>
+  </nav>
+</div>
+
+<!-- iOS add-to-homescreen tip -->
+<div id="ios-tip">
+  <strong>Add Poise to your home screen</strong><br>
+  Tap the Share button <strong>⎙</strong> at the bottom of Safari, then tap <strong>"Add to Home Screen"</strong> to use Poise like a native app.
+  <br><button id="ios-tip-close">Got it</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var LEVELS=[{name:'Lurker',min:0},{name:'Nodder',min:100},{name:'Small Talker',min:250},{name:'Approach',min:500},{name:'Smooth',min:900},{name:'Closer',min:1500},{name:'Legend',min:2500}];
+var CHALLENGES={
+  gym:[
+    {id:'g1',tier:'warm-up',xp:10,title:'Make eye\ncontact',body:'Hold eye contact with someone nearby for two or three seconds. Give a small nod.',opener:'"Hey." (+ nod)',tips:['Look up when someone walks near','2–3 seconds feels longer than it is','A nod alone counts — no words needed']},
+    {id:'g2',tier:'warm-up',xp:15,title:'Ask about\nequipment',body:'Ask someone a single genuine question about the equipment.',opener:'"Are you done with that?" or "How many sets you got left?"',tips:['Completely normal gym talk','Ask, get the answer, move on','No agenda — just be normal']},
+    {id:'g3',tier:'moderate',xp:25,title:'Give a\ncompliment',body:'One short, specific compliment. Walk away clean after.',opener:'"Your form on that is clean." or "Those plates are no joke."',tips:['Specific beats generic every time','Deliver, smile, look away','Form or lift-related lands best']},
+    {id:'g4',tier:'moderate',xp:30,title:'Ask for\na spot',body:'Ask someone nearby to spot you on a set.',opener:'"Could you spot me real quick on this one?"',tips:['People spot each other every day','Have your weight set before asking','Thank them by name if you catch it']},
+    {id:'g5',tier:'bold',xp:50,title:'Hold a real\nconversation',body:'Approach someone and keep the conversation going for at least two minutes.',opener:'"I\'ve seen you in here a lot — you training for anything specific?"',tips:['Ask about their goals or routine','Share something about your own training','End clearly: "Nice talking — I\'ll let you get back to it"']},
+    {id:'g6',tier:'bold',xp:60,title:'Get their\nname',body:'Meet someone new and swap names. Bonus: get their Instagram.',opener:'"I\'m [your name] by the way." then let them respond.',tips:['Names come after a real moment','Workout accounts are low-stakes to ask for','A pass is data, not rejection']}
+  ],
+  biz:[
+    {id:'b1',tier:'warm-up',xp:10,title:'Write your\npitch',body:'Write your one-sentence pitch. Say it out loud three times until it sounds natural.',opener:'"I help [people] do [outcome] without [pain point]."',tips:['One sentence only','Lead with the outcome, not your title','Say it until it sounds human']},
+    {id:'b2',tier:'warm-up',xp:15,title:'One warm\noutreach call',body:'Call someone you know. Reconnect. No selling.',opener:'"Hey, it\'s [name] — I\'m doing some outreach and wanted to reconnect. Got 5 minutes?"',tips:['Smile before you dial — it comes through','Even a busy reply means you made the call','Focus on reconnecting, not pitching']},
+    {id:'b3',tier:'moderate',xp:25,title:'One cold\ncall',body:'Dial someone you\'ve never spoken to. Leave a voicemail if no answer.',opener:'"Hi [name], this is [you]. I help [type] with [result]. Worth a quick chat?" (pause)',tips:['Hang-ups are "not now", not "no"','Voicemails set the frame for callbacks','Track dials and pickups, not just closes']},
+    {id:'b4',tier:'moderate',xp:35,title:'Handle\nan objection',body:'They push back. Stay calm. Reframe once, then respect their answer.',opener:'"Totally fair — most say that before hearing the one thing. What\'s your biggest headache with [area]?"',tips:['Don\'t argue — redirect with a question','Curiosity beats pressure every time','Two no\'s: thank them and move on']},
+    {id:'b5',tier:'bold',xp:50,title:'Five calls\nin a row',body:'Five dials back to back. Log what happens on each one.',opener:'Focus on conversation rate — how many picked up?',tips:['Do all 5 in one 20-minute block','Stand between calls, shake it off','Goal: stay in it for all 5']},
+    {id:'b6',tier:'bold',xp:70,title:'Book a\nmeeting',body:'Get a prospect to agree to a real, scheduled follow-up call.',opener:'"Do you have 20 minutes Thursday or Friday? I\'d love to show you how this works."',tips:['Offer two times — never "when are you free?"','Send the invite the moment they say yes','Celebrate every single one']}
+  ]
+};
+
+var S=loadS(),mode='gym',queue=[],qi=0,timerI=null,timerSecs=300,dragging=false,sx=0,dx=0,cardEl=null,calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function loadS(){try{var r=localStorage.getItem('poise_v3');if(r)return JSON.parse(r);}catch(e){}return{xp:0,streak:0,bestStreak:0,lastDate:null,done:[],log:[]};}
+function saveS(){localStorage.setItem('poise_v3',JSON.stringify(S));}
+function todayStr(){return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function dateKey(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+function checkStreak(){var t=new Date().toDateString();if(S.lastDate===t)return;var y=new Date(Date.now()-86400000).toDateString();S.streak=(S.lastDate===y)?S.streak+1:1;if(S.streak>S.bestStreak)S.bestStreak=S.streak;S.lastDate=t;saveS();}
+function getLvl(xp){var l=0;for(var i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i].min)l=i;}return l;}
+function updateHeader(){var xp=S.xp,l=getLvl(xp),curr=LEVELS[l],next=LEVELS[l+1],pct=next?Math.min(100,((xp-curr.min)/(next.min-curr.min))*100):100;document.getElementById('level-name').textContent=curr.name;document.getElementById('level-num').textContent='LVL '+(l+1);document.getElementById('xp-fill').style.width=pct+'%';document.getElementById('streak-num').textContent=S.streak;}
+function setMode(m){mode=m;document.querySelectorAll('.mode-pill').forEach(function(b,i){b.classList.toggle('active',(i===0&&m==='gym')||(i===1&&m==='biz'));});stopTimer();buildQueue();showCard();}
+function buildQueue(){var all=CHALLENGES[mode].slice(),undone=all.filter(function(c){return S.done.indexOf(c.id)===-1;}),done=all.filter(function(c){return S.done.indexOf(c.id)!==-1;});queue=undone.concat(done);qi=0;updateDots();}
+function updateDots(){var dots=document.getElementById('deck-dots');dots.innerHTML='';var rem=queue.filter(function(c){return S.done.indexOf(c.id)===-1;}).length;document.getElementById('deck-count').textContent=rem+' challenge'+(rem!==1?'s':'')+' left';queue.forEach(function(c,i){var d=document.createElement('div');d.className='deck-dot';if(S.done.indexOf(c.id)!==-1)d.classList.add('done');else if(i===qi)d.classList.add('active');dots.appendChild(d);});}
+
+function showCard(){
+  var area=document.getElementById('deck-area'),old=area.querySelector('.challenge-card,.all-done-card');if(old)old.remove();
+  updateDots();updateAcceptBtn();
+  if(qi>=queue.length){renderAllDone(area);stopTimer();return;}
+  var c=queue[qi],isDone=S.done.indexOf(c.id)!==-1,idx=qi+1,tierCap=c.tier.charAt(0).toUpperCase()+c.tier.slice(1);
+  cardEl=document.createElement('div');cardEl.className='challenge-card';
+  cardEl.innerHTML='<div class="swipe-done-overlay"><div class="swipe-label">done ✓</div></div><div class="swipe-skip-overlay"><div class="swipe-label">pass →</div></div>'+
+    '<div class="card-drag-handle"><div class="drag-pill"></div></div>'+
+    '<div class="card-scroll">'+
+      '<div class="card-tier"><span class="tier-label">'+tierCap+'</span><span class="tier-sep"> · </span><span class="tier-xp">+'+c.xp+' xp</span></div>'+
+      '<div class="card-number">№ '+(idx<10?'0'+idx:idx)+'</div>'+
+      '<div class="card-title">'+c.title.replace('\n','<br>')+'</div>'+
+      '<div class="card-body">'+c.body+'</div>'+
+      '<div class="divider"></div>'+
+      '<div class="opener-label">Say this</div><div class="opener-text">'+c.opener+'</div>'+
+      '<div class="tips-label">Tips</div>'+
+      '<ul class="tips-list">'+c.tips.map(function(t){return'<li>'+t+'</li>';}).join('')+'</ul>'+
+      '<div class="card-footer">'+
+        '<div class="timer-text" id="timer-txt">5:00</div>'+
+        (isDone?'<div class="card-already">already done</div>':'<button class="start-timer-btn" id="start-timer-btn" onclick="startTimerFromCard(event)">Start timer</button>')+
+      '</div>'+
+    '</div>'+
+    '<div class="timer-bar-wrap"><div class="timer-bar-inner" id="timer-bar"></div></div>';
+  var handle=cardEl.querySelector('.card-drag-handle');
+  handle.addEventListener('touchstart',onDS,{passive:true});handle.addEventListener('mousedown',onDS);
+  window.addEventListener('touchmove',onDM,{passive:false});window.addEventListener('touchend',onDE);
+  area.appendChild(cardEl);
+}
+
+function startTimerFromCard(e){e.stopPropagation();var b=document.getElementById('start-timer-btn');if(b)b.style.display='none';startTimer();}
+function renderAllDone(area){var tx=S.log.filter(function(h){return h.date===todayStr();}).reduce(function(a,h){return a+h.xp;},0);var el=document.createElement('div');el.className='all-done-card';el.innerHTML='<div class="all-done-eyebrow">Session complete</div><div class="all-done-title">You showed<br><em>up today.</em></div><div class="all-done-body">Every rep makes the next one easier. Come back tomorrow.</div>'+(tx?'<div class="all-done-xp"><span>Today</span><span class="xp-pill">+'+tx+' xp</span></div>':'');area.appendChild(el);updateAcceptBtn();}
+function startTimer(){stopTimer();timerSecs=300;renderTimerDisplay();timerI=setInterval(function(){timerSecs=Math.max(0,timerSecs-1);renderTimerDisplay();if(timerSecs===0)stopTimer();},1000);}
+function stopTimer(){clearInterval(timerI);timerI=null;}
+function renderTimerDisplay(){var el=document.getElementById('timer-txt'),bar=document.getElementById('timer-bar');if(!el||!bar)return;var m=Math.floor(timerSecs/60),s=timerSecs%60;el.textContent=m+':'+(s<10?'0':'')+s;bar.style.transform='scaleX('+(timerSecs/300)+')';var urg=timerSecs<=60;el.classList.toggle('urgent',urg);bar.classList.toggle('urgent',urg);}
+
+function onDS(e){if(!cardEl)return;dragging=true;var t=e.touches?e.touches[0]:e;sx=t.clientX;dx=0;if(!e.touches){window.addEventListener('mousemove',onDM);window.addEventListener('mouseup',onDE);}}
+function onDM(e){if(!dragging||!cardEl)return;if(e.cancelable)e.preventDefault();var t=e.touches?e.touches[0]:e;dx=t.clientX-sx;cardEl.style.transform='translateX('+dx+'px) rotate('+(dx*.05)+'deg)';var th=50,o1=cardEl.querySelector('.swipe-done-overlay'),o2=cardEl.querySelector('.swipe-skip-overlay');if(dx>th){o1.style.opacity=Math.min(1,(dx-th)/100);o2.style.opacity=0;}else if(dx<-th){o2.style.opacity=Math.min(1,(-dx-th)/100);o1.style.opacity=0;}else{o1.style.opacity=0;o2.style.opacity=0;}}
+function onDE(){if(!dragging)return;dragging=false;window.removeEventListener('mousemove',onDM);window.removeEventListener('mouseup',onDE);if(!cardEl)return;if(dx>100){flyOut('right');doDone();}else if(dx<-100){flyOut('left');doSkip();}else{cardEl.classList.add('snap-back');cardEl.style.transform='';setTimeout(function(){if(cardEl)cardEl.classList.remove('snap-back');},350);}}
+function flyOut(dir){if(!cardEl)return;cardEl.classList.add('fly-out');cardEl.style.transform='translateX('+(dir==='right'?'140%':'-140%')+') rotate('+(dir==='right'?'14':'-14')+'deg)';cardEl.style.opacity='0';}
+function updateAcceptBtn(){var btn=document.getElementById('btn-accept');if(!btn)return;if(qi>=queue.length){btn.className='btn-accept done-state';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><path d="M20 6L9 17l-5-5"/></svg>All done';return;}var c=queue[qi],isDone=S.done.indexOf(c.id)!==-1;if(isDone){btn.className='btn-accept done-state';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><path d="M20 6L9 17l-5-5"/></svg>Already done';}else{btn.className='btn-accept';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><path d="M20 6L9 17l-5-5"/></svg>Done it';}}
+
+function addLogEntry(title,xp,m,ds){var pl=getLvl(S.xp);S.xp+=xp;S.log.unshift({title:title,xp:xp,mode:m,date:ds||todayStr()});checkStreak();saveS();updateHeader();var nl=getLvl(S.xp);if(nl>pl)toast('Level up — '+LEVELS[nl].name+' ✦');else toast('+'+xp+' xp');}
+function doDone(){if(qi>=queue.length)return;var c=queue[qi];if(S.done.indexOf(c.id)===-1){S.done.push(c.id);addLogEntry(c.title.replace('\n',' '),c.xp,c.id.charAt(0)==='g'?'Gym':'Cold call');}if(!dragging)flyOut('right');stopTimer();setTimeout(function(){qi++;showCard();},dragging?0:340);}
+function doSkip(){if(qi>=queue.length)return;if(!dragging)flyOut('left');stopTimer();setTimeout(function(){qi++;showCard();},dragging?0:340);}
+
+function goPage(name,btn){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('active');});document.getElementById('page-'+name).classList.add('active');btn.classList.add('active');var mr=document.getElementById('mode-row'),dm=document.getElementById('deck-meta');if(name==='train'){mr.style.display='';dm.style.display='';}else{mr.style.display='none';dm.style.display='none';}if(name==='progress')renderProgress();if(name==='log')renderLog();}
+
+function renderProgress(){
+  var el=document.getElementById('progress-scroll');el.innerHTML='';
+  el.innerHTML='<div class="sec-label">Overview</div><div class="stats-grid"><div class="stat-card"><div class="stat-num">'+S.log.length+'</div><div class="stat-lbl">Total reps</div></div><div class="stat-card"><div class="stat-num">'+S.xp+'</div><div class="stat-lbl">Total XP</div></div><div class="stat-card"><div class="stat-num">'+S.bestStreak+'</div><div class="stat-lbl">Best streak</div></div><div class="stat-card"><div class="stat-num">'+(getLvl(S.xp)+1)+'</div><div class="stat-lbl">Level</div></div></div>';
+  el.innerHTML+='<div class="sec-label">Activity calendar</div>';
+  var cw=document.createElement('div');cw.id='cal-container';el.appendChild(cw);renderCal(cw);
+  el.innerHTML+='<div class="sec-label" style="margin-top:8px">Weekly reps</div>';
+  var chartWrap=document.createElement('div');chartWrap.style.cssText='background:#fff;border-radius:16px;border:1px solid #f0ece7;padding:16px;margin-bottom:4px';el.appendChild(chartWrap);renderChart(chartWrap);
+  el.innerHTML+='<button class="reset-link" onclick="confirmReset()">Reset all progress</button>';
+}
+
+function renderCal(wrap){
+  var y=calYear,m=calMonth,now=new Date(),monthName=new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}),firstDay=new Date(y,m,1).getDay(),daysInMonth=new Date(y,m+1,0).getDate(),todayKey=dateKey(now),repsByDay={};
+  S.log.forEach(function(h){var d=new Date(h.date);if(!isNaN(d.getTime())&&d.getFullYear()===y&&d.getMonth()===m){repsByDay[h.date]=(repsByDay[h.date]||0)+1;}});
+  var html='<div style="background:#fff;border-radius:16px;border:1px solid #f0ece7;padding:16px"><div class="cal-header"><span class="cal-month">'+monthName+'</span><div style="display:flex;gap:6px"><button class="cal-nav-btn" onclick="calPrev()">‹</button><button class="cal-nav-btn" onclick="calNext()">›</button></div></div><div class="cal-days-header"><div class="cal-day-lbl">S</div><div class="cal-day-lbl">M</div><div class="cal-day-lbl">T</div><div class="cal-day-lbl">W</div><div class="cal-day-lbl">T</div><div class="cal-day-lbl">F</div><div class="cal-day-lbl">S</div></div><div class="cal-grid">';
+  for(var i=0;i<firstDay;i++)html+='<div class="cal-cell empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){var dk=dateKey(new Date(y,m,d)),reps=repsByDay[dk]||0,cls='cal-cell'+(reps===0?'':(reps===1?' rep1':(reps===2?' rep2':' rep3')))+(dk===todayKey?' today-cell':'');html+='<div class="'+cls+'">'+d+'</div>';}
+  html+='</div><div class="cal-legend"><span>Less</span><div class="cal-legend-squares"><div class="lsq" style="background:#ede8e2"></div><div class="lsq" style="background:#d4e8c2"></div><div class="lsq" style="background:#9dd47a"></div><div class="lsq" style="background:#639922"></div></div><span>More</span></div></div>';
+  wrap.innerHTML=html;
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}var w=document.getElementById('cal-container');if(w)renderCal(w);}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}var w=document.getElementById('cal-container');if(w)renderCal(w);}
+
+function renderChart(wrap){
+  var today=new Date(),dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],days=[],labels=[],counts=[],todayDk=dateKey(today);
+  for(var i=6;i>=0;i--){var d=new Date(today);d.setDate(today.getDate()-i);var dk=dateKey(d);days.push(dk);labels.push(dayNames[d.getDay()].charAt(0));counts.push(S.log.filter(function(h){return h.date===dk;}).length);}
+  var maxC=Math.max(1,Math.max.apply(null,counts)),barsHtml='<div class="bars-area">';
+  for(var j=0;j<7;j++){var pct=counts[j]>0?(counts[j]/maxC)*100:0,isT=days[j]===todayDk;barsHtml+='<div class="bar-col"><div class="bar-fill'+(counts[j]===0?' zero':'')+(isT?' today-bar':'')+'" style="height:'+(pct||4)+'%"></div></div>';}
+  barsHtml+='</div><div class="chart-axis">';
+  for(var k=0;k<7;k++){var isTk=days[k]===todayDk;barsHtml+='<div class="axis-tick'+(isTk?' today-tick':'')+'">'+labels[k]+'</div>';}
+  barsHtml+='</div>';
+  var range=days[0].replace(/,\s*\d+/,'')+' – '+days[6].replace(/,\s*\d+/,'');
+  wrap.innerHTML='<div class="chart-header"><span class="chart-title">Reps this week</span><span class="chart-sub">'+range+'</span></div>'+barsHtml;
+}
+
+function renderLog(){
+  var el=document.getElementById('log-scroll');el.innerHTML='';
+  el.innerHTML='<div class="sec-label">Log a rep manually</div><div class="manual-wrap"><input id="man-desc" class="manual-desc" type="text" placeholder="What did you do?" maxlength="60"><div class="manual-row2"><select id="man-mode" class="manual-select"><option value="Gym">Gym approach</option><option value="Cold call">Cold call</option><option value="Other">Other</option></select><select id="man-xp" class="manual-select"><option value="10">Easy · +10 xp</option><option value="25">Medium · +25 xp</option><option value="50">Hard · +50 xp</option><option value="70">Pro · +70 xp</option></select></div><button class="manual-submit-btn" onclick="submitManual()">Add to log</button></div>';
+  el.innerHTML+='<div class="sec-label">History</div>';
+  if(!S.log.length){el.innerHTML+='<div class="empty-state"><div class="empty-icon">—</div><div class="empty-body">Complete your first challenge and it will appear here.</div></div>';return;}
+  var lw=document.createElement('div');
+  S.log.forEach(function(h,idx){var row=document.createElement('div');row.className='hist-row';var isBiz=h.mode!=='Gym';row.innerHTML='<div class="hist-dot'+(isBiz?' biz':'')+'"></div><div class="hist-name">'+h.title+'</div><div class="hist-date">'+h.date+'</div><div class="hist-xp">+'+h.xp+'</div><button class="hist-del" onclick="deleteLog('+idx+')">×</button>';lw.appendChild(row);});
+  el.appendChild(lw);
+}
+function submitManual(){var desc=document.getElementById('man-desc').value.trim();if(!desc){toast('Add a description first');return;}var m=document.getElementById('man-mode').value,xp=parseInt(document.getElementById('man-xp').value);addLogEntry(desc,xp,m);document.getElementById('man-desc').value='';renderLog();renderProgress();}
+function deleteLog(idx){S.xp=Math.max(0,S.xp-S.log[idx].xp);S.log.splice(idx,1);saveS();updateHeader();renderLog();renderProgress();toast('Entry removed');}
+function confirmReset(){if(confirm('Reset all progress?')){S={xp:0,streak:0,bestStreak:0,lastDate:null,done:[],log:[]};saveS();updateHeader();buildQueue();showCard();renderProgress();toast('Progress reset.');}}
+
+var toastT;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2200);}
+
+/* ── PWA install logic ─────────────────────────────── */
+var deferredPrompt=null;
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var isInStandaloneMode=window.matchMedia('(display-mode: standalone)').matches||(window.navigator.standalone===true);
+var dismissedInstall=localStorage.getItem('poise_install_dismissed');
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  if(!dismissedInstall){
+    var banner=document.getElementById('install-banner');banner.classList.add('show');
+  }
+});
+document.getElementById('install-btn').addEventListener('click',function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r){
+    deferredPrompt=null;
+    document.getElementById('install-banner').classList.remove('show');
+    if(r.outcome==='accepted')toast('Poise installed!');
+  });
+});
+document.getElementById('install-dismiss').addEventListener('click',function(){
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('poise_install_dismissed','1');
+});
+
+if(isIOS&&!isInStandaloneMode&&!dismissedInstall){
+  setTimeout(function(){document.getElementById('ios-tip').classList.add('show');},2000);
+}
+document.getElementById('ios-tip-close').addEventListener('click',function(){
+  document.getElementById('ios-tip').classList.remove('show');
+  localStorage.setItem('poise_install_dismissed','1');
+});
+
+/* ── Service worker registration ───────────────────── */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      console.log('SW registered');
+    }).catch(function(e){console.log('SW error',e);});
+  });
+}
+
+checkStreak();updateHeader();buildQueue();showCard();
+</script>
+</body>
+</html>
