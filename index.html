@@ -218,6 +218,18 @@ body{height:100%;overflow:hidden;background:#f2eee9;color:#1c1a17;font-family:'D
 .hist-xp{font-family:'DM Serif Display',serif;font-size:15px;color:#1c1a17}
 .hist-del{width:24px;height:24px;border-radius:50%;border:none;background:transparent;color:#d0cbc4;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;margin-left:4px;flex-shrink:0;padding:0}
 .hist-del:active{color:#e8673a}
+.hist-edit-btn{width:24px;height:24px;border-radius:50%;border:none;background:transparent;color:#c0bbb4;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;margin-left:2px;flex-shrink:0;padding:0}
+.hist-edit-btn:active{color:#1c1a17}
+.hist-edit-row{display:flex;align-items:center;gap:8px;padding:8px 0 4px;border-top:1px solid #f0ece7;margin-top:4px}
+.hist-edit-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b0aba4;flex-shrink:0}
+.hist-date-input{flex:1;border:1.5px solid #ddd9d2;border-radius:8px;padding:6px 10px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1c1a17;background:#fff;outline:none}
+.hist-date-input:focus{border-color:#1c1a17}
+.hist-save-btn{padding:6px 14px;background:#1c1a17;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:#f2eee9;cursor:pointer;flex-shrink:0}
+.hist-save-btn:active{background:#2e2a24}
+.manual-date-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.manual-date-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b0aba4;flex-shrink:0}
+.manual-date-input{flex:1;border:1.5px solid #ddd9d2;border-radius:10px;padding:9px 10px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1c1a17;background:#fff;outline:none}
+.manual-date-input:focus{border-color:#1c1a17}
 .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;gap:12px}
 .empty-icon{font-family:'DM Serif Display',serif;font-size:36px;font-style:italic;color:#d0cbc4}
 .empty-body{font-size:15px;color:#a09890;line-height:1.6}
@@ -429,14 +441,91 @@ function renderChart(wrap){
 
 function renderLog(){
   var el=document.getElementById('log-scroll');el.innerHTML='';
-  el.innerHTML='<div class="sec-label">Log a rep manually</div><div class="manual-wrap"><input id="man-desc" class="manual-desc" type="text" placeholder="What did you do?" maxlength="60"><div class="manual-row2"><select id="man-mode" class="manual-select"><option value="Gym">Gym approach</option><option value="Cold call">Cold call</option><option value="Other">Other</option></select><select id="man-xp" class="manual-select"><option value="10">Easy · +10 xp</option><option value="25">Medium · +25 xp</option><option value="50">Hard · +50 xp</option><option value="70">Pro · +70 xp</option></select></div><button class="manual-submit-btn" onclick="submitManual()">Add to log</button></div>';
+  // Today's date in YYYY-MM-DD for date input default
+  var todayISO=new Date().toISOString().split('T')[0];
+  el.innerHTML='<div class="sec-label">Log a rep manually</div><div class="manual-wrap"><input id="man-desc" class="manual-desc" type="text" placeholder="What did you do?" maxlength="60"><div class="manual-row2"><select id="man-mode" class="manual-select"><option value="Gym">Gym approach</option><option value="Cold call">Cold call</option><option value="Other">Other</option></select><select id="man-xp" class="manual-select"><option value="10">Easy · +10 xp</option><option value="25">Medium · +25 xp</option><option value="50">Hard · +50 xp</option><option value="70">Pro · +70 xp</option></select></div><div class="manual-date-row"><span class="manual-date-label">Date</span><input class="manual-date-input" type="date" id="man-date" value="'+todayISO+'"></div><button class="manual-submit-btn" onclick="submitManual()">Add to log</button></div>';
   el.innerHTML+='<div class="sec-label">History</div>';
   if(!S.log.length){el.innerHTML+='<div class="empty-state"><div class="empty-icon">—</div><div class="empty-body">Complete your first challenge and it will appear here.</div></div>';return;}
   var lw=document.createElement('div');
-  S.log.forEach(function(h,idx){var row=document.createElement('div');row.className='hist-row';var isBiz=h.mode!=='Gym';row.innerHTML='<div class="hist-dot'+(isBiz?' biz':'')+'"></div><div class="hist-name">'+h.title+'</div><div class="hist-date">'+h.date+'</div><div class="hist-xp">+'+h.xp+'</div><button class="hist-del" onclick="deleteLog('+idx+')">×</button>';lw.appendChild(row);});
+  S.log.forEach(function(h,idx){
+    var wrap=document.createElement('div');
+    var isBiz=h.mode!=='Gym';
+    // Main row
+    var row=document.createElement('div');row.className='hist-row';row.style.flexWrap='wrap';
+    row.innerHTML=
+      '<div class="hist-dot'+(isBiz?' biz':'')+'"></div>'+
+      '<div class="hist-name">'+h.title+'</div>'+
+      '<div class="hist-date" id="disp-date-'+idx+'">'+h.date+'</div>'+
+      '<div class="hist-xp">+'+h.xp+'</div>'+
+      '<button class="hist-edit-btn" title="Edit date" onclick="toggleEditDate('+idx+')">✎</button>'+
+      '<button class="hist-del" onclick="deleteLog('+idx+')">×</button>'+
+      // Edit row (hidden by default)
+      '<div class="hist-edit-row" id="edit-row-'+idx+'" style="display:none;width:100%">'+
+        '<span class="hist-edit-label">Date</span>'+
+        '<input class="hist-date-input" type="date" id="edit-date-'+idx+'" value="'+isoFromDisplay(h.date)+'">'+
+        '<button class="hist-save-btn" onclick="saveEditDate('+idx+')">Save</button>'+
+      '</div>';
+    lw.appendChild(row);
+  });
   el.appendChild(lw);
 }
-function submitManual(){var desc=document.getElementById('man-desc').value.trim();if(!desc){toast('Add a description first');return;}var m=document.getElementById('man-mode').value,xp=parseInt(document.getElementById('man-xp').value);addLogEntry(desc,xp,m);document.getElementById('man-desc').value='';renderLog();renderProgress();}
+
+function isoFromDisplay(dateStr){
+  // Convert "Jun 16, 2026" back to "2026-06-16" for date input
+  try{
+    var d=new Date(dateStr);
+    if(!isNaN(d.getTime())){
+      var mm=String(d.getMonth()+1).padStart(2,'0');
+      var dd=String(d.getDate()).padStart(2,'0');
+      return d.getFullYear()+'-'+mm+'-'+dd;
+    }
+  }catch(e){}
+  return new Date().toISOString().split('T')[0];
+}
+
+function displayFromISO(iso){
+  // Convert "2026-06-16" to "Jun 16, 2026"
+  try{
+    var parts=iso.split('-');
+    var d=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  }catch(e){return iso;}
+}
+
+function toggleEditDate(idx){
+  var row=document.getElementById('edit-row-'+idx);
+  if(!row)return;
+  var showing=row.style.display!=='none';
+  // Close all others first
+  S.log.forEach(function(_,i){var r=document.getElementById('edit-row-'+i);if(r)r.style.display='none';});
+  row.style.display=showing?'none':'flex';
+}
+
+function saveEditDate(idx){
+  var input=document.getElementById('edit-date-'+idx);
+  if(!input||!input.value)return;
+  var newDate=displayFromISO(input.value);
+  S.log[idx].date=newDate;
+  saveS();
+  // Update display without full re-render
+  var disp=document.getElementById('disp-date-'+idx);
+  if(disp)disp.textContent=newDate;
+  var row=document.getElementById('edit-row-'+idx);
+  if(row)row.style.display='none';
+  toast('Date updated');
+  renderProgress();
+}
+function submitManual(){
+  var desc=document.getElementById('man-desc').value.trim();
+  if(!desc){toast('Add a description first');return;}
+  var m=document.getElementById('man-mode').value;
+  var xp=parseInt(document.getElementById('man-xp').value);
+  var dateInput=document.getElementById('man-date');
+  var dateStr=dateInput&&dateInput.value?displayFromISO(dateInput.value):todayStr();
+  addLogEntry(desc,xp,m,dateStr);
+  document.getElementById('man-desc').value='';
+  renderLog();renderProgress();
+}
 function deleteLog(idx){S.xp=Math.max(0,S.xp-S.log[idx].xp);S.log.splice(idx,1);saveS();updateHeader();renderLog();renderProgress();toast('Entry removed');}
 function confirmReset(){if(confirm('Reset all progress?')){S={xp:0,streak:0,bestStreak:0,lastDate:null,done:[],log:[]};saveS();updateHeader();buildQueue();showCard();renderProgress();toast('Progress reset.');}}
 
